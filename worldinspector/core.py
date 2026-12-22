@@ -9,7 +9,7 @@ import struct
 from .storage import Storage
 from .nbt import ERRORS, dat, linked, region
 
-VERSION = '0.6.1'
+VERSION = '0.6.2'
 AIR = {'minecraft:air','minecraft:cave_air','minecraft:void_air'}
 DIM = {'.':'minecraft:overworld','DIM-1':'minecraft:the_nether','DIM1':'minecraft:the_end'}
 

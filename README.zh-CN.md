@@ -1,8 +1,16 @@
-# World Inspector 0.6.1
+# World Inspector 0.6.2
 
-本地检查 Minecraft Java 版世界资产。适合在准备改动模组之前，先查清物品放在哪里、哪些原版财物存进了模组容器。无需启动游戏、安装服务端插件或上传存档。当前为首个公开测试候选版。
+本地检查 Minecraft Java 版世界资产。适合在准备改动模组之前，先查清物品放在哪里、哪些原版财物存进了模组容器。无需启动游戏、安装服务端插件或上传存档。当前为公开测试版。
+
+[在线体验橡树林仓库](https://smalljerrymouse.github.io/world-inspector/?lang=zh) · [下载 v0.6.2](https://github.com/Smalljerrymouse/world-inspector/releases/tag/v0.6.2) · [English](README.md)
+
+网页只提供预先生成的虚构示例，不读取本地存档。试试先搬出 64 件物品，再比较两种结果。
 
 ## 第一次使用
+
+桌面窗口顶部可切换语言、打开新手引导或前往反馈。报告语言可单独切换，切换时会重新加载并清空筛选。命令行支持 --lang en 和 --lang zh，原始 JSON 保留原有诊断文本和 ID。
+
+报告顶部「反馈」只在本机生成版本、功能和问题类型的预览。可复制后自行到 GitHub 补充脱敏步骤和提交，不会自动上传。
 
 Windows x64 用户解压 Windows 包，双击 WorldInspector.exe。当前为未签名测试版。源码用户可用 Python 3.13 运行 python docs/demo.py，不需要自己的世界。打开输出路径，可看到两个直接错误，三个受影响模组。市场依赖果园，果园缺少前置，厨房的工具库版本过低。
 

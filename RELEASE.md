@@ -1,9 +1,15 @@
-# World Inspector v0.6.1 · First public beta / 首个公开测试版
+# World Inspector v0.6.2 · Interactive demo / 在线体验
 
-Preview a mod removal, inspect dependencies and compare inventories before and after upgrading a Java Edition world. This build handles JarJar wrappers and common nested dependencies, reads game and loader settings from .mrpack files, and includes a synthetic demo.
+[Try the demo](https://smalljerrymouse.github.io/world-inspector/?lang=en) · [中文在线体验](https://smalljerrymouse.github.io/world-inspector/?lang=zh) · [Feedback / 反馈](https://github.com/Smalljerrymouse/world-inspector/issues/new/choose)
 
-Windows x64 · Extract the Windows ZIP and open WorldInspector.exe. This beta is unsigned. Compare the ZIP hash with SHA256SUMS.txt. Source users can run python docs/demo.py using Python 3.13. Dialogs and reports are mainly Chinese.
+Explore a fictional vault with 16 diamonds and 48 iron ingots. Compare moving them first with removing the storage mod immediately. No upload required. Desktop scans remain offline.
 
-首次使用请先备份并在副本上检查。玩家请选客户端。五份公开整合包做过离线清单检查，未启动这些整合包。复杂版本与跨加载器依赖仍需核实。欢迎通过 Issues 提交公开版本链接和脱敏复现步骤。
+- English and Chinese desktop dialogs, five report types and checklist exports. Select English in the app or use --lang en.
+- Quick start and a local feedback preview. Copy and post manually. Keep coordinates, paths and saves private.
+- Download the Windows x64 ZIP, verify SHA256SUMS.txt, extract and open WorldInspector.exe. Unsigned beta. Source requires Python 3.13 with Tk.
 
-See docs/benchmarks.md for results. No real saves, mod binaries or game assets are distributed.
+试试先搬走 64 件物品，再比较两份虚构存档。网页只展示示例。检查自己的世界请使用离线桌面版。
+
+- 桌面端和五类报告均可切换中英文。报告切换语言会重置筛选。
+- 点击新手引导了解第一步。报告可生成反馈预览，复制后自行提交。
+- Windows x64 测试版未签名。解压后启动 WorldInspector.exe。请保留完整备份，只在副本上验证更改。
