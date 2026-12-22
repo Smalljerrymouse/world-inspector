@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>世界资产清单 · World Inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#193a33;font:15px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}main,header{width:min(1100px,94%);margin:auto}header,nav,.tools,.line,.row,.num{display:flex;align-items:center;gap:12px}header{height:74px}strong{font-size:19px;letter-spacing:-.6px}small,.muted{font-size:13px;color:#577067}.right{margin-left:auto}section{position:relative;overflow:hidden;padding:30px 34px;background:#113e37;color:#f7f8ee;border-radius:20px}section span{letter-spacing:2px;color:#9be2be;font:bold 12px monospace}h1{margin:5px 0 2px;font-size:31px}section p{margin:0;color:#d0e3d8}section svg{position:absolute;right:2%;bottom:0;height:100%}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.cards>div,article,details{background:white;border:1px solid #dce4db;border-radius:14px}.cards>div{padding:16px 21px}.num{font-size:28px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}.num small{font-weight:400}.warn{background:#fff0cf;color:#804313;border-radius:10px;padding:12px;margin-bottom:14px}nav{border-bottom:1px solid #dde7df;padding:0 12px;gap:2px}button,input,select{font:inherit;border:1px solid #d8e2da;border-radius:8px;background:white;color:inherit;padding:8px 12px;min-width:0}button,select,summary{cursor:pointer}button:hover{background:#eef6ec}nav button{padding:15px;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:#61746c}nav .on{color:#086553;border-color:#148564}.tools{padding:20px 22px 10px;flex-wrap:wrap}.tools[hidden]{display:none}input{flex:1;min-width:180px}select{max-width:240px}.line{padding:8px 22px 14px;flex-wrap:wrap}.row{padding:14px 22px;border-top:1px solid #edf0ec;overflow-wrap:anywhere}.row>div{min-width:0}.row:hover{background:#fafbf7}.id{font:13px/1.55 Consolas,monospace;color:#50736c}.pill{font-size:13px;background:#e8f4ea;color:#18644f;border-radius:6px;padding:3px 9px;white-space:nowrap}.qty{font:bold 17px monospace;margin-left:auto;text-align:right;min-width:65px}.sub{display:block;color:#56726a;font-size:13px}details{margin:18px 0 50px;padding:14px 20px}summary{font-weight:bold}details p{max-width:940px}.pages{display:flex;gap:8px;align-items:center;justify-content:center;margin:15px}button:disabled{opacity:.45}#summary{color:#146852;font-weight:600}#note{padding:0 22px 12px}b{font-weight:600}
+@media(max-width:780px){section svg{display:none}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards>div,section{padding:13px}.num{font-size:23px}header{gap:6px;height:60px}strong{font-size:16px}header small.right{font-size:11px}.tools,.line,.row{padding:12px;gap:7px}.row{flex-wrap:wrap}.row>div:first-child{flex-basis:100%}.tools>*{max-width:100%;flex:auto}nav{padding:0}nav button{font-size:14px;padding:12px 9px}.qty{min-width:40px}h1{font-size:24px}section p{font-size:13px}}
+</style>
+<header><svg width="30" height="33" viewBox="0 0 30 33"><path fill="#16493e" d="M1 8L15 0L29 8V24L15 32L1 24Z"/><path fill="#67b791" d="M1 8L15 0L29 8L15 16Z"/><path stroke="#f3f5ef" stroke-width="2" fill="none" d="M0 8L15 17L30 8M15 17V33"/></svg><strong>World Inspector</strong><small id="version"></small><small class="right">● 本地离线报告</small></header>
+<main><section><span>JAVA EDITION &nbsp; / &nbsp; WORLD INVENTORY</span><h1>世界资产清单</h1><p id="meta"></p>
+<svg viewBox="0 0 350 160" aria-hidden="true">
+<defs><g id="tile"><path fill="#285e50" d="M0 0L40 20V52L0 32Z"/><path fill="#1b4e44" d="M40 20L80 0V32L40 52Z"/><path fill="#73bc92" d="M0 0L40 -20L80 0L40 20Z"/><path fill="#459877" d="M0 0L40 20L80 0V7L40 27L0 7Z"/></g><g id="tree"><path stroke="#a67849" stroke-width="9" d="M0 0V-38"/><path fill="#389379" d="M-24 -23L0 -69L24 -23L0 -11Z"/><path fill="#66c497" d="M-19 -39L0 -79L19 -39L0 -29Z"/><path fill="#205b4c" opacity=".5" d="M0 -79L19 -39L14 -36L24 -23L0 -11Z"/></g></defs>
+<circle cx="221" cy="80" r="70" fill="#295a4c"/><path d="M28 69h29m-14 -15v30M305 33h15m-8 -8v16M107 28h10m-5 -5v10" stroke="#f3cc7f" stroke-width="3"/>
+<use href="#tile" x="184" y="80"/><use href="#tile" x="104" y="80"/><use href="#tile" x="64" y="100"/><use href="#tile" x="224" y="100"/><use href="#tile" x="144" y="100"/><use href="#tree" x="242" y="83"/><use href="#tree" x="275" y="102" transform="translate(82 30) scale(.7)"/><use href="#tree" x="104" y="99" transform="translate(32 30) scale(.7)"/>
+<g stroke="#402e23" stroke-width="4" stroke-linejoin="round"><path fill="#edac50" d="M135 54L172 36L220 60V98L183 116L135 92Z"/><path fill="#a8662d" d="M183 78L220 60V98L183 116Z"/><path fill="#ffdc88" d="M135 54L172 36L220 60L183 78Z"/><path fill="none" d="M135 69L183 93L220 75"/><path fill="#fff4bb" d="M153 72L165 78V94L153 88Z"/></g></svg></section>
+<div class="cards" id="cards"></div><div id="alert"></div>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+const $=id=>document.getElementById(id),r=JSON.parse($('data').textContent),s=r.stats,fmt=n=>n.toLocaleString('zh-CN');
+function put(parent,tag,value='',cls=''){const el=document.createElement(tag);el.className=cls;el.textContent=value;parent.append(el);return el}
+const names={'minecraft:overworld':'主世界','minecraft:the_nether':'下界','minecraft:the_end':'末地',playerdata:'玩家数据','player:inventory':'玩家背包','player:ender_chest':'末影箱','minecraft:barrel':'木桶','minecraft:chest':'箱子','minecraft:chest_minecart':'运输矿车','minecraft:shulker_box':'潜影盒','minecraft:diamond':'钻石','minecraft:emerald':'绿宝石','farmersdelight:tomato':'番茄','farmersdelight:rice':'稻米','farmersdelight:stove':'炉灶','farmersdelight:oak_cabinet':'橡木橱柜','handcrafted:oak_chair':'橡木椅'};
+Object.assign(names,{'minecraft:coal':'煤炭','minecraft:copper_ingot':'铜锭','minecraft:gold_ingot':'金锭','minecraft:iron_ingot':'铁锭','minecraft:lapis_lazuli':'青金石','minecraft:redstone':'红石粉','sophisticatedstorage:diamond_barrel':'钻石木桶','sophisticatedstorage:chest':'精妙箱子','sophisticatedbackpacks:diamond_backpack':'钻石背包','ae2:drive':'ME 驱动器','ae2:item_storage_cell_1k':'1k ME 物品存储元件','refinedstorage:disk_drive':'磁盘驱动器','refinedstorage:1k_storage_disk':'1k 存储磁盘','refinedstorage:1k_storage_block':'1k 存储方块','refinedstorage:interface':'RS 接口'});
+const nameOf=id=>Object.hasOwn(names,id)?names[id]:id;
+</script>
+<!-- VIEW -->
+<style>
+#stores{border-radius:14px;padding:16px 20px;background:#e3ede5;margin:0 0 16px}
+#stores .options{margin:10px 0 6px;display:flex;gap:8px;flex-wrap:wrap}
+#stores button{font-size:14px;flex:auto}
+#stores button[aria-pressed=true]{background:#155847;color:#fff;border-color:#155847}
+#list .tag{font-weight:600;font-size:13px;color:#186b56}
+#list .sub{overflow-wrap:anywhere}
+@media(max-width:650px){#stores{padding:12px}#stores button{font-size:13px;padding:7px}.tools input{width:100%}}
+</style>
+<div id="stores" hidden><b>特殊仓储</b><div class="options" id="choices"></div><small>只筛选已识别的内装物。驱动器里的磁盘、元件和箱中的背包另列在全部库存中。</small></div>
+<article><nav><button>物品明细</button><button>世界方块</button><button>待核实</button></nav>
+<div class="tools"><input id="search" type="search" placeholder="查找物品、容器、坐标或 ID" aria-label="搜索"><select id="ns" aria-label="命名空间"></select><select id="dim" aria-label="维度"></select><button id="reset">重置</button></div>
+<div class="line"><span id="summary"></span><small class="right" id="info"></small></div><div id="note" class="muted"></div>
+<div id="list"></div><div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></article>
+<details><summary>扫描范围与使用提示</summary><p id="scope"></p>
+<p>物品按已识别的存储记录计数，容器与内装物各算一项。命名空间同时匹配物品、外层容器和嵌套路径。玩家使用代号，坐标按 X / Y / Z 排列。世界方块包含地形，按维度统计非空气方块，不区分自然生成与玩家放置。</p>
+<p>特殊仓储读取部分 AE2、RS、精妙背包与精妙存储结构。RS 接口缓冲区和磁盘分别核对。外部库存按标识关联，重复引用只计首处，无法关联的记录不并入总数。流体、能量和升级附件不保证覆盖。</p>
+<p>未覆盖所有模组私有仓库、实体装备、未生成战利品和外部数据库。空文件可能是占位，也无法排除截断。未检出不能证明没有资产，卸载前请完整备份并在副本验证。报告含坐标和库存，请谨慎分享。</p></details></main>
+<script>
+$('version').textContent='v'+r.version;
+$('meta').textContent='数据版本 '+r.dataVersion+'　·　'+fmt(s.chunks)+' 个地形区块　·　'+s.players+' 份玩家数据';
+$('scope').textContent='检查了 '+s.files+' 个区域文件，其中 '+s.empty_entities+' 个实体文件为零字节。读到 '+s.entity_chunks+' 个实体区块。待核实明细最多显示 500 条。';
+const total=a=>a.reduce((n,x)=>n+x.count,0);
+for(const [label,n,unit] of [['库存物品',total(r.items),'件'],['库存种类',new Set(r.items.map(x=>x.item)).size,'种'],['非空气方块种类',Object.keys(r.blocks).length,'种'],['待核实',s.warnings,'项']]){
+const c=put($('cards'),'div');put(c,'small',label);put(put(c,'div',fmt(n),'num'),'small',unit)}
+if(s.warnings)put($('alert'),'div','部分数据未能确认，以下仅列已读结果。请查看「待核实」。','warn');
+const blocks=Object.entries(r.dimensions).flatMap(([dimension,obj])=>Object.entries(obj).map(([item,count])=>({dimension,item,count})));
+const tabs=[...document.querySelectorAll('nav button')];let tab=0,page=0;
+function opts(id,values,label){$(id).replaceChildren(new Option(label,''));for(const v of [...new Set(values)].sort())$(id).add(new Option(nameOf(v),v))}
+const systems={ae2:'AE2',refinedstorage:'RS',sophisticatedbackpacks:'精妙背包',sophisticatedstorage:'精妙存储'};
+let selected='';
+const quantities=Object.entries(r.storage||{});
+if(quantities.length){
+ $('stores').hidden=false;
+ for(const [key,n] of [['',total(r.items)],['all',quantities.reduce((n,[,c])=>n+c,0)],...quantities]){
+  const btn=put($('choices'),'button',(systems[key]||(key?'全部内装物':'全部库存'))+' · '+fmt(n));
+  btn.dataset.system=key;btn.onclick=()=>switchTo(0,key)
+ }}
+function switchTo(i,system=''){
+selected=system;
+for(const el of $('choices').children)el.setAttribute('aria-pressed',String(i===0&&el.dataset.system===system));
+tab=i;tabs.forEach((t,j)=>t.className=j===i?'on':'');
+const a=tab?blocks:r.items;
+opts('ns',a.flatMap(x=>[x.item.split(':')[0],...(x.host?[x.host.split(':')[0],...Array.from(x.path.matchAll(/([a-z0-9_.-]+):/g),m=>m[1])]:[])]),'全部命名空间');
+opts('dim',a.map(x=>x.dimension),'全部维度');
+$('search').value='';$('search').placeholder=['查找物品、容器、坐标或 ID','查找方块名称或 ID','搜索位置或异常原因'][i];
+$('ns').hidden=$('dim').hidden=i===2;render()}
+function render(p=0){
+const ns=$('ns').value,d=$('dim').value,q=$('search').value.trim().toLowerCase().replaceAll(' ','');
+let rows=(tab===2?r.issues:tab?blocks:r.items).filter(x=>{
+if(selected&&(selected==='all'?!x.storage:x.storage!==selected))return false;
+if(d&&x.dimension!==d)return false;
+if(ns&&![x.item,x.host].some(v=>v?.startsWith(ns+':'))&&!x.path?.includes('› '+ns+':'))return false;
+return !q||[x.item,nameOf(x.item),x.host,nameOf(x.host),x.path,x.pos,x.player,x.location,x.message,x.entity,x.storage,systems[x.storage]].join(' ').toLowerCase().replaceAll(' ','').includes(q)});
+if(tab<2)rows.sort((a,b)=>a.item.localeCompare(b.item)||b.count-a.count);
+$('summary').textContent=tab===2?'显示 '+rows.length+' / '+s.warnings+' 项':fmt(total(rows))+(tab?' 个方块':' 件物品')+'　·　'+new Set(rows.map(x=>x.item)).size+' 种';
+$('info').textContent=tab===0?'物品与容器均参与筛选':tab===1?'按维度统计，含自然地形':'最多保留前 500 项';
+$('note').textContent='零字节实体文件 '+s.empty_entities+' 个，单独列计。未检出不代表可以安全卸载。';
+const list=$('list');list.replaceChildren();page=p;
+if(!rows.length)put(list,'div',tab===2&&!s.warnings?'支持范围内未记录异常。':'没有匹配记录，请检查筛选条件与扫描范围。','row');
+for(const x of rows.slice(50*p,50*p+50)){
+const row=put(list,'div','','row'),box=put(row,'div');
+if(tab===2){put(box,'b',x.message);put(box,'div',x.location,'id');continue}
+put(box,'b',nameOf(x.item));if(nameOf(x.item)!==x.item)put(box,'div',x.item,'id');
+if(!tab){if(x.storage)put(box,'div',systems[x.storage]+' · 内装物','tag');put(box,'div',nameOf(x.host)+(nameOf(x.host)!==x.host?' · '+x.host:'')+'　'+x.path,'sub')}
+put(row,'span',nameOf(x.dimension),'pill');
+if(x.pos)put(row,'span',x.pos.map(v=>+v.toFixed(3)).join(', '),'id');
+put(row,'span',fmt(x.count),'qty')}
+$('page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(rows.length/50));$('prev').disabled=!page;$('next').disabled=(page+1)*50>=rows.length}
+tabs.forEach((t,i)=>t.onclick=()=>switchTo(i));$('reset').onclick=()=>switchTo(tab);
+for(const id of ['ns','dim','search'])$(id).oninput=()=>render();
+$('prev').onclick=()=>render(page-1);$('next').onclick=()=>render(page+1);switchTo(0)
+</script></html>

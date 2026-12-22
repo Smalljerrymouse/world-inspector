@@ -1,0 +1,117 @@
+<style>
+.cards>div:nth-child(2) .num,.loss{color:#ad492e}
+.cards>div:nth-child(3) .num,.gain{color:#087158}
+.cards>div:nth-child(4) .num,.move{color:#3f6291}
+#list details{border:0;border-top:1px solid #e1e9e1;border-radius:0;padding:0;margin:0;overflow-wrap:anywhere}
+#list details:last-child{border-radius:0 0 14px 14px}
+#list summary{list-style:none}
+#list summary::-webkit-details-marker{display:none}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) 170px 140px 24px;align-items:center;gap:12px;padding:16px 22px}
+.entry:hover{background:#f5f9f4}
+.entry .id{display:block;font-weight:400}
+.entry .number{font:600 16px Consolas,monospace;text-align:right}
+.entry .tag{justify-self:end;font-weight:600;font-size:14px}
+summary.entry:after{content:'＋';text-align:center;color:#477564}
+details[open]>summary.entry:after{content:'−'}
+.trail{margin:0 22px 16px;border-radius:10px;background:#f4f7f3;padding:12px 16px}
+.trail p{margin:0 0 8px;font-size:13px;color:#486057}
+.place{display:grid;grid-template-columns:76px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #dce5de}
+.place .pill{text-align:center;white-space:normal;overflow-wrap:anywhere}
+.place .id{display:block}
+.place>div:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#note{line-height:1.7}
+#scope{overflow-wrap:anywhere}
+@media(max-width:700px){
+.entry{grid-template-columns:minmax(0,1fr) auto 18px;padding:12px;gap:5px}
+.entry .tag{grid-row:2;grid-column:1/-1;justify-self:start}
+.trail{margin:0 8px 10px;padding:9px}
+.place{grid-template-columns:minmax(0,1fr) auto}
+.place .pill{grid-column:1/-1;justify-self:start}
+#cards .num{gap:4px;flex-wrap:wrap;overflow-wrap:anywhere}
+}
+</style>
+<article><nav><button>物品变化</button><button>方块变化</button><button>待核实</button></nav>
+<div class="tools">
+<input id="search" type="search" aria-label="搜索差异" placeholder="搜索物品、容器、玩家代号或坐标">
+<select id="filter" aria-label="变化类型"></select><select id="ns" aria-label="命名空间"></select>
+<button id="reset">重置</button></div>
+<div class="line"><span id="summary"></span><small class="right" id="info"></small></div>
+<div id="note" class="muted"></div><div id="list"></div>
+<div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></article>
+<details><summary>对比依据与扫描范围</summary>
+<p id="scope"></p>
+<p>以你选择的顺序计算后档减前档。请确认两档来自同一个世界，种子相同也无法证明存档同源。仅列出有变化的记录，数量按物品 ID 合计，不区分耐久、附魔、自定义名称等属性。</p>
+<p>位置区分维度、精确坐标、宿主类型、玩家代号和嵌套容器类型。忽略槽号，同一处多个同类容器可能合并。坐标相同的同类实体可能合并，实体移动也会产生位置变化。方块按维度汇总，含地形，不追踪单块坐标。</p>
+<p>每种物品先抵消同位置存量，剩下的减少量与增加量取较小值作为可能搬迁的上限。此数不计入净减少。正常消耗、新增、合成或跨版本改名也能产生相似记录。无法据此证明物品去向或永久丢失。</p>
+<p>未覆盖所有私有仓库、实体装备及外部数据库。零字节实体文件单独统计，无法确认是否截断。报告包含库存和坐标，分享前请检查。建议保留完整备份。</p></details></main>
+<script>
+$('version').textContent='v'+r.version;
+$('meta').textContent='前档 '+fmt(r.before.total)+' 件　→　后档 '+fmt(r.after.total)+' 件';
+for(const [label,n,unit] of [['变化的物品',r.items.length,'种'],[s.warnings?'已读净减少（待核实）':'按种类净减少',s.decreased,'件'],[s.warnings?'已读净增加（待核实）':'按种类净增加',s.increased,'件'],['可能搬迁上限',s.warnings?'待核实':fmt(s.possible),s.warnings?'':'件']]){
+ const box=put($('cards'),'div');put(box,'small',label);put(put(box,'div',typeof n==='number'?fmt(n):n,'num'),'small',unit)}
+if(s.warnings)put($('alert'),'div','有 '+fmt(s.warnings)+' 项待核实，当前仅对比已读记录，暂停推断搬迁。请先核对扫描范围。','warn');
+$('scope').textContent=[r.before,r.after].map((x,i)=>(i?'后档':'前档')+' · 数据版本 '+x.dataVersion+'，地形区块 '+fmt(x.stats.chunks)+'，实体区块 '+fmt(x.stats.entity_chunks)+'，零字节实体文件 '+x.stats.empty_entities+'，玩家 '+x.stats.players+'，待核实 '+x.stats.warnings+' 项。').join(' ');
+const tabs=[...document.querySelectorAll('nav button')];
+let tab=0,page=0,rows=[];
+const signed=n=>(n>0?'+':'')+fmt(n);
+const arrow=x=>fmt(x.before)+' → '+fmt(x.after);
+const ids=x=>[x.item,...(x.locations||[]).flatMap(y=>[y.host,...y.nested])];
+function match(x,q){
+ if(!q)return true;
+ const fields=[x.message,x.location,x.dimension,nameOf(x.dimension),...ids(x).flatMap(i=>[i,nameOf(i)])];
+ for(const loc of x.locations||[])fields.push(loc.dimension,nameOf(loc.dimension),loc.player,loc.pos);
+ return fields.some(v=>String(v??'').toLowerCase().replaceAll(' ','').includes(q))}
+function switchTo(i){
+ tab=i;tabs.forEach((b,j)=>b.className=j===i?'on':'');
+ $('search').value='';$('search').placeholder=['搜索物品、容器、玩家代号或坐标','搜索方块或维度','搜索位置或异常原因'][i];
+ rows=[r.items,r.blocks,r.issues][i].slice();
+ if(i!==2)rows.sort((a,b)=>a.delta-b.delta||b.possible-a.possible||a.item.localeCompare(b.item));
+ $('filter').hidden=$('ns').hidden=i===2;
+ $('filter').replaceChildren(new Option('全部变化',''),new Option('净减少','loss'),new Option('净增加','gain'));
+ if(i!==2)$('filter').add(new Option('后档未检出','missing'));
+ if(i===0&&!s.warnings)$('filter').add(new Option('可能搬迁','move'));
+ $('ns').replaceChildren(new Option('全部命名空间',''));
+ if(i!==2)for(const v of [...new Set(rows.flatMap(x=>ids(x).map(v=>v.split(':')[0])))].sort())$('ns').add(new Option(v,v));
+ render()}
+function entry(x,open){
+ const list=$('list');
+ if(tab===2){const box=put(put(list,'div','','row'),'div');put(box,'b',x.message);put(box,'div',x.location,'id');return}
+ const details=tab?null:put(list,'details');
+ const title=put(details||list,tab?'div':'summary','','entry');
+ const name=put(title,'div');put(name,'b',nameOf(x.item));
+ put(name,'span',(tab?nameOf(x.dimension)+' · ':'')+x.item,'id');
+ put(title,'span',arrow(x),'number');
+ const parts=[];
+ if(x.after===0)parts.push('后档未检出');
+ else if(x.delta)parts.push((x.delta<0?'减少 ':'增加 ')+fmt(Math.abs(x.delta)));
+ if(x.possible)parts.push('可能搬迁 ≤ '+fmt(x.possible));
+ put(title,'span',parts.join(' · ')||'位置变化','tag '+(x.delta<0?'loss':x.delta?'gain':'move'));
+ if(tab)return;
+ function fill(){
+ if(details.children.length>1)return;
+ const box=put(details,'div','','trail');
+ const notes={single:'一个位置减少，另一个位置增加。数量吻合的部分可能发生了搬迁。',multiple:'涉及多个位置，无法逐一配对。以下列出各处变化。',review:'覆盖或读取存在疑问，以下仅列已读记录。',none:'下列位置发生了数量变化。未变化的位置已省略。'};
+ put(box,'p',notes[x.pattern]);
+ for(const loc of x.locations){
+ const row=put(box,'div','','place');
+ put(row,'span',nameOf(loc.dimension),'pill');
+ const mid=put(row,'div');
+ put(mid,'b',[loc.player,nameOf(loc.host),...loc.nested.map(nameOf)].filter(Boolean).join(' › '));
+ put(mid,'span',[loc.pos?.join(', '),loc.host,...loc.nested].filter(Boolean).join(' · '),'id');
+ const qty=put(row,'div');put(qty,'b',signed(loc.delta),loc.delta<0?'loss':'gain');put(qty,'span',arrow(loc),'sub')}}
+ details.ontoggle=()=>{if(details.open)fill()};
+ if(open){fill();details.open=true}}
+function render(p=0){
+ const q=$('search').value.toLowerCase().replaceAll(' ',''),f=$('filter').value,ns=$('ns').value;
+ const a=rows.filter(x=>(!ns||ids(x).some(k=>k.startsWith(ns+':')))&&(!f||(f==='loss'?x.delta<0:f==='gain'?x.delta>0:f==='missing'?x.after===0:x.possible))&&match(x,q));
+ $('summary').textContent=tab===2?'显示 '+a.length+' / '+s.warnings+' 项':a.length+(tab?' 条方块变化':' 种物品变化');
+ $('info').textContent=['展开查看位置 · 前档 → 后档','各维度分别统计','最多展示 500 条'][tab];
+ $('note').textContent=['筛选会保留整种物品的变化。减少可能来自消耗或移除，位置变化仅供追查。','记录含自然地形。方块数与库存件数分开计算。','请确认两份存档的来源、版本和覆盖范围。'][tab];
+ $('list').replaceChildren();page=p;
+ if(!a.length)put($('list'),'div',rows.length?'没有匹配记录。':tab===2?'未发现已知读取或覆盖异常。':'已读范围内未发现变化。','row');
+ a.slice(p*30,p*30+30).forEach((x,i)=>entry(x,i===0));
+ $('prev').disabled=!p;$('next').disabled=(p+1)*30>=a.length;$('page').textContent=(p+1)+' / '+Math.max(1,Math.ceil(a.length/30))}
+tabs.forEach((t,i)=>t.onclick=()=>switchTo(i));$('reset').onclick=()=>switchTo(tab);
+for(const id of ['search','filter','ns'])$(id).oninput=()=>render();
+$('prev').onclick=()=>render(page-1);$('next').onclick=()=>render(page+1);switchTo(0)
+</script></html>

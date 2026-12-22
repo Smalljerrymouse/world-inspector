@@ -1,0 +1,102 @@
+<style>
+section p{max-width:65%;overflow-wrap:anywhere}.warn,.cards .num{overflow-wrap:anywhere}
+.cards>div:first-child .num{color:#a04b22}
+.plan{display:flex;align-items:center;gap:20px;background:#e2eee5;padding:16px 22px;border-radius:12px;margin-bottom:18px}
+.plan div{flex:1}.plan p{margin:4px 0;font-size:14px}
+.plan button{background:#155846;color:white;white-space:nowrap}
+#list .row{align-items:flex-start;overflow-wrap:anywhere}
+.where{flex:1}.where b{font-size:16px}
+.where .id{display:block;margin:3px 0}
+.where .reason{font-size:13px;color:#835333}
+.where .coords{font:600 15px/1.8 Consolas,monospace;color:#176550}
+.qty{color:#1c5b4b}
+#note{max-width:940px}
+#scope{overflow-wrap:anywhere}
+nav{flex-wrap:wrap}
+@media(max-width:780px){
+section p{max-width:100%}
+.plan{display:block;padding:12px}
+.plan button{margin-top:6px;width:100%}
+nav button{font-size:13px;padding:11px 6px}
+#list .row .where{flex-basis:70%}
+.row .pill{max-width:100%;white-space:normal}
+}
+</style>
+<div class="plan"><div><b id="priority"></b><p>停服备份 → 在副本中搬出其他财物 → 复扫 → 在副本卸载并对比。模组自身的物品换个箱子仍有风险。</p></div><button id="export">导出完整清单 ↓</button></div>
+<article><nav><button>优先搬出</button><button>模组物品</button><button>方块与实体</button><button>待核实</button></nav>
+<div class="tools"><input id="search" type="search" aria-label="搜索" placeholder="搜索物品、容器、玩家代号或坐标">
+<select id="dim" aria-label="维度"></select><select id="kind" aria-label="位置类型"></select><button id="reset">重置</button></div>
+<div class="line"><span id="summary"></span><small class="right" id="info"></small></div><div id="note" class="muted"></div>
+<div id="list"></div><div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></article>
+<details><summary>预演依据、覆盖范围与限制</summary><p id="scope"></p>
+<p>按命名空间精确匹配，需自行核对模组与命名空间的对应关系。物品自身匹配计入模组物品，其他物品因宿主、方块实体、嵌套容器或维度匹配列为优先搬出。每条物品记录只归一类。容器物品与内装物分别计数。玩家数是涉及的玩家记录数，已包含在物品明细中。</p>
+<p>方块包含自然生成部分。方块及实体计数仅含自身 ID 匹配的对象，每维度每种对象最多列 8 个采样位置。模组维度可能整体不可达，需另查建筑、出生点和玩家位置。普通物品栏以存档记录为准，未核实实际能否加载。</p>
+<p>静态检查不会启动游戏或移除文件，不能预测加载器清理、依赖、配方、注册表替换、私有仓库、所有装备、未生成战利品或外部数据库的行为。没找到记录也不能证明可以安全卸载。请勿公开含库存与坐标的报告。</p></details></main>
+<script>
+const titles={item:'物品',host:'宿主',blockEntity:'方块实体',nested:'嵌套容器',dimension:'维度'};
+const labels={player:'玩家',entity:'实体',block:'方块容器',terrain:'方块'};
+const targets=r.targets.join(' · ');
+const sum=a=>a.reduce((n,x)=>n+x.count,0);
+const why=x=>x.matches.map(m=>titles[m.type]+' '+m.id).join(' / ');
+const where=x=>[nameOf(x.dimension),x.dimension,x.pos?.join(', '),nameOf(x.host),x.host,x.path].filter(Boolean).join(' · ');
+const positions=x=>x.positions.map(v=>v.join(', ')).join('  /  ');
+const groups=[r.items.filter(x=>x.category==='rescue'),r.items.filter(x=>x.category==='direct'),
+ [...r.blocks.map(x=>({...x,kind:'terrain'})),...r.entities.map(x=>({...x,kind:'entity'}))],r.issues];
+const tabs=Array.from(document.querySelectorAll('nav button'));
+$('version').textContent='v'+r.version;
+$('meta').textContent='预演对象　'+targets;
+for(const [label,n,unit] of [['优先搬出',s.rescue,'件'],['模组物品',s.direct,'件'],['模组方块',s.targetBlocks,'个'],['涉及玩家',s.playersRisk,'份记录']]){
+ const card=put($('cards'),'div');put(card,'small',label);put(put(card,'div',fmt(n),'num'),'small',unit)}
+const cautions=[];
+if(s.warnings)cautions.push('有 '+fmt(s.warnings)+' 项待核实，当前仅列已读结果。请查看「待核实」。');
+if(r.dimensionsRisk.length)cautions.push('先撤离并核查整片维度 '+r.dimensionsRisk.join('、')+'，其中的原版建筑也可能无法访问。');
+for(const text of cautions)put($('alert'),'div',text,'warn');
+$('priority').textContent=s.rescue?'先转移 '+fmt(s.rescue)+' 件其他财物到保留的维度和容器':'已读范围未发现需要搬出的其他财物，仍请检查私有仓库和依赖';
+$('scope').textContent='数据版本 '+r.dataVersion+' · 地形区块 '+fmt(r.scan.chunks)+' · 实体区块 '+fmt(r.scan.entity_chunks)+' · 玩家记录 '+r.scan.players+' · 零字节实体文件 '+r.scan.empty_entities+'（可能为空或已截断）。最多展示 500 项异常。';
+const notes=['这些物品自身属于其他命名空间。检查标出的容器和维度，保留备份后再搬出。','这些物品的 ID 属于所选范围。先在副本确认可用的替换方案，单纯移动无法保留其定义。','模组实体 '+fmt(s.targetEntities)+' 个。坐标为 X, Y, Z，每维度每种最多列 8 处，数量为已读总数。','未识别的存储可能没有提示。请保留卸载前的完整备份。'];
+let tab=0,page=0;
+function options(id,values,label,show){
+ $(id).replaceChildren(new Option(label,''));
+ for(const v of new Set(values))$(id).add(new Option(show(v),v))}
+function switchTo(i){
+ tab=i;tabs.forEach((t,j)=>t.className=j===i?'on':'');
+ $('search').value='';$('dim').hidden=$('kind').hidden=i===3;
+ $('search').placeholder=['搜索物品、容器或坐标','搜索物品、坐标或玩家代号','搜索方块、实体或坐标','搜索位置或异常原因'][i];
+ options('dim',groups[i].map(x=>x.dimension).filter(Boolean),'全部维度',nameOf);
+ options('kind',groups[i].map(x=>x.kind).filter(Boolean),'全部位置',v=>labels[v]);render()}
+function render(p=0){
+ const q=$('search').value.toLowerCase().replaceAll(' ',''),d=$('dim').value,k=$('kind').value;
+ const rows=groups[tab].filter(x=>{
+ if((d&&x.dimension!==d)||(k&&x.kind!==k))return false;
+ if(!q)return true;
+ const fields=tab===3?[x.message,x.location]:[x.item,nameOf(x.item),x.dimension,nameOf(x.dimension),...(tab===2?[positions(x)]:[where(x),why(x),x.player])];
+ return fields.some(v=>String(v).toLowerCase().replaceAll(' ','').includes(q))});
+ $('summary').textContent=tab===3?'显示 '+rows.length+' / '+s.warnings+' 项':fmt(sum(rows))+(tab===2?' 个对象':' 件物品')+'　·　'+new Set(rows.map(x=>x.item)).size+' 种';
+ $('info').textContent=tab===3?'最多列出 500 项':'顶部数字为全部预演结果';
+ $('note').textContent=notes[tab];$('list').replaceChildren();page=p;
+ if(!rows.length)put($('list'),'div',groups[tab].length?'没有匹配记录。':tab===3?'未记录读取异常。':'已读范围没有此类记录。','row');
+ for(const x of rows.slice(p*40,p*40+40)){
+ const row=put($('list'),'div','','row');
+ if(tab===3){const box=put(row,'div');put(box,'b',x.message);put(box,'div',x.location,'id');continue}
+ put(row,'span',nameOf(x.dimension),'pill');
+ const box=put(row,'div','','where');
+ put(box,'b',nameOf(x.item));if(nameOf(x.item)!==x.item)put(box,'span',x.item,'id');
+ if(tab===2){
+ put(box,'div',labels[x.kind]+' · 已列 '+x.positions.length+' 处','sub');put(box,'div',positions(x),'coords')
+ }else{
+ put(box,'div',[nameOf(x.host),x.pos?.join(', ')].filter(Boolean).join('　'),'coords');
+ put(box,'div',x.host+' · '+x.path,'id');
+ if(x.category==='rescue')put(box,'div','关联依据 · '+why(x),'reason')}
+ put(row,'span','× '+fmt(x.count),'qty')}
+ $('prev').disabled=!p;$('next').disabled=(p+1)*40>=rows.length;$('page').textContent=(p+1)+' / '+Math.max(1,Math.ceil(rows.length/40))}
+$('export').onclick=()=>{
+ const lines=['World Inspector '+r.version+'   '+targets,'仅列已读风险，未检出不能证明安全。先备份并在副本验证。',...cautions,$('scope').textContent];
+ groups.forEach((rows,i)=>{
+ lines.push('',tabs[i].textContent+' · '+rows.length+' 条',notes[i]);
+ for(const x of rows)lines.push(i===3?x.location+' '+x.message:'[ ] '+nameOf(x.item)+' '+x.item+' × '+x.count+' | '+(i===2?x.dimension+' '+positions(x):where(x)+' | '+why(x)))});
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));link.download='WorldInspector-checklist.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)};
+tabs.forEach((t,i)=>t.onclick=()=>switchTo(i));$('reset').onclick=()=>switchTo(tab);
+for(const id of ['search','dim','kind'])$(id).oninput=()=>render();
+$('prev').onclick=()=>render(page-1);$('next').onclick=()=>render(page+1);
+switchTo(s.rescue?0:s.direct?1:groups[2].length?2:3)
+</script></html>

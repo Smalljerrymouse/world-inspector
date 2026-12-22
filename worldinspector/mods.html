@@ -1,0 +1,91 @@
+<style>
+#meta{max-width:65%;overflow-wrap:anywhere}
+nav{flex-wrap:wrap}nav button{font-size:14px;padding:13px}
+.cards .num{overflow-wrap:anywhere}
+#list .row{align-items:flex-start;flex-wrap:wrap}
+#list .row>div{flex:1;min-width:140px}
+.row .pill{white-space:normal;overflow-wrap:anywhere}
+.red{background:#fae7db;color:#91351c}
+.amber{background:#fbf1cd;color:#724718}
+.gray{background:#eff2f1;color:#52655f}
+#impact{background:#e4eee5;border-radius:12px;padding:16px 20px;margin-bottom:16px;overflow-wrap:anywhere}
+#impact p{margin:3px 0}#impact .id{margin-top:6px}#info{overflow-wrap:anywhere}
+#scope{overflow-wrap:anywhere}
+@media(max-width:780px){nav{display:grid;grid-template-columns:repeat(3,1fr)}#meta{max-width:100%}nav button{padding:10px 7px;font-size:13px}#list .row>div{flex-basis:100%}}
+</style>
+<div id="impact"></div>
+<article><nav><button>检查结果</button><button>全部依赖</button><button>模组清单</button><button>升级变化</button><button>世界资产</button><button>待核实</button></nav>
+<div class="tools"><input type="search" id="search" placeholder="搜索依赖方、前置 ID、文件或版本" aria-label="搜索"><select id="filter" aria-label="筛选"></select><button id="reset">重置</button></div>
+<div class="line"><b id="summary"></b><small class="right" id="info"></small></div>
+<div id="note" class="muted"></div><div id="list"></div>
+<div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div></article>
+<details><summary>环境、判断依据与限制</summary><p id="scope"></p>
+<p>读取顶层 JAR 和清单声明的内嵌模块。箭头从使用方指向依赖方。直接声明错误用于反查必需依赖链，间接受影响的模块并不一定单独报错。重复候选、未知版本、损坏文件等须人工核对。可选项未安装不算错误。</p>
+<p>升级按模组 ID 和版本、依赖声明比较。新增和不再出现按依赖方、目标及关系类型核对，移除模组或漏读文件也可能使问题不再出现。数量包含可读内嵌模块，不等于 JAR 数量。当前与目标须为相同加载器和运行端。</p>
+<p>内嵌候选同 ID 且各版本判断一致时合并判断。仅含 JarJar 的外壳可按其直接内嵌 ID 预演，整份外层文件会一起排除。未运行游戏或模组，不解析完整 Maven 排序、加载顺序、覆盖配置、嵌套候选选择、脚本、Mixin 或二进制兼容性。请保留备份并在副本试启动。世界资产仅按发生移除或版本变化的原模组 ID 与命名空间匹配，不能证明一定丢失。报告可能含坐标与库存，请谨慎分享。</p></details></main>
+<script>
+const env=r.environment,asset=r.assets,summaryEnv=c=>['MC '+(c.mc||'?'),'加载器 '+(c.platform||'?'),'Java '+(c.java||'?'),c.loader==='neoforge'?'FML '+(c.fml||'?'):''].filter(Boolean).join(' · ');
+$('version').textContent='v'+r.version;
+$('meta').textContent=(env.loader==='fabric'?'Fabric':'NeoForge')+'　'+(env.side==='client'?'客户端':'服务端')+'　/　'+(r.comparison?'变更对比':'单包扫描');
+$('scope').textContent='原环境 '+summaryEnv(r.config)+'。目标环境 '+summaryEnv(env)+'。目标端跳过 '+r.ignored.length+' 个不适用模块。';
+const levels={info:"内嵌候选",error:'声明错误',warn:'建议核查',review:'待核实',optional:'可选未装',ok:'符合声明'};
+const roles={depends:'必需',required:'必需',optional:'可选',suggests:'建议',recommends:'推荐',incompatible:'禁止共存',breaks:'禁止共存',conflicts:'冲突警告',discouraged:'不建议共存',duplicate:'重复'};
+for(const [label,n,unit] of [['目标模组',s.mods,'个'],['声明错误',s.errors,'项'],['涉及模组',r.affected.length,'个'],['提醒与待核实',s.warnings,'项']]){
+ const c=put($('cards'),'div');put(c,'small',label);const v=put(c,'div',fmt(n),'num');if(n&&label==='声明错误')v.style.color='#a04320';put(v,'small',unit)}
+if(s.warnings)put($('alert'),'div','有提醒或信息不完整，请核对「检查结果」和「待核实」。未发现声明错误也无法保证启动成功。','warn');
+const impact=$('impact');
+put(impact,'b',r.comparison?'原包 '+r.before.errors+' 项错误 → 目标包 '+s.errors+' 项　·　新增 '+s.newErrors+' 项　·　不再出现 '+s.resolved+' 项':s.errors?'先处理必需依赖和冲突，再检查间接影响':'本次未发现明确的声明错误，请在副本验证');
+if(r.affected.length)put(impact,'p','直接或间接受影响　'+r.affected.join('、'));
+if(asset)put(impact,'p','变动 ID 关联世界　'+asset.stats.direct+' 件模组物品 · '+asset.stats.rescue+' 件其他财物 · '+asset.stats.targetBlocks+' 个方块 · '+asset.stats.targetEntities+' 个实体');
+put(impact,'div',r.comparison?summaryEnv(r.config)+'  →  '+summaryEnv(env):summaryEnv(env),'id');
+if(r.affected.length){
+ const box=put(impact,'details');box.style.margin='10px 0 0';
+ put(box,'summary','查看影响路径（每个模块列一条）');
+ for(const id of r.affected)put(box,'p',r.paths[id].join(' → '),'id')}
+const changes=[...r.changes.map(x=>({...x,group:'版本'})),...r.rules.map(x=>({...x,group:'依赖'})),...r.resolved.map(x=>({...x,group:'不再出现'}))];
+const assets=asset?[...asset.items,...asset.blocks,...asset.entities,...asset.dimensionsRisk.map(id=>({id,category:'dimension'}))]:[];
+const lists=[r.edges.filter(x=>['error','warn','review'].includes(x.level)),r.edges,r.mods,changes,assets,r.issues];
+const notes=['优先检查错误。点击「全部依赖」可反查哪些模组使用某个前置。','左侧使用右侧依赖。搜索 ID 可同时匹配使用方、目标和实际提供者。','包含适用于本端的内嵌模块。来源从最外层文件起显示。','先看移除和版本变化，再核对声明的新增、修改或删除。',asset?'仅按变动的 ID 关联，版本更新不意味着物品会消失。建筑和实体位置为采样。':'请在升级或移除时选择原世界副本。仅当存在变动的原模组 ID 时生成。','文件读取、世界扫描等问题。依赖版本未确认的条目见「检查结果」。'];
+const printRule=x=>Array.isArray(x)?x.map(printRule).join(' 或 ')||'—':String(x??'—');
+const riskLabel=x=>({rescue:'其他财物',direct:'模组物品',dimension:'维度'})[x.category]||(asset.blocks.includes(x)?'方块':'实体');
+const group=(x,i)=>i<=1?levels[x.level]:i===2?(x.nested?'内嵌':'顶层'):i===3?x.group:i===4?riskLabel(x):x.location;
+const tabs=Array.from(document.querySelectorAll('nav button'));
+let tab=0,page=0;
+function switchTo(i){
+ tab=i;tabs.forEach((t,j)=>t.className=j===i?'on':'');
+ $('search').value='';$('filter').replaceChildren(new Option('全部类别',''));
+ for(const g of new Set(lists[i].map(x=>group(x,i))))$('filter').add(new Option(g,g));
+ $('filter').hidden=i===5;render()}
+function entry(x){
+ const row=put($('list'),'div','','row');
+ if(tab===5){const box=put(row,'div');put(box,'b',x.location);put(box,'div',x.message,'id');return}
+ const label=group(x,tab),badge=put(row,'span',(x.new?'新增 · ':'')+label,'pill '+(x.level==='error'?'red':x.level==='review'||x.level==='warn'?'amber':x.level==='optional'?'gray':''));
+ const box=put(row,'div');
+ if(tab<=1||x.group==='不再出现'){
+ put(box,'b',x.owner+'  →  '+x.target);
+ put(box,'div',roles[x.role]+' · 要求 '+printRule(x.rule)+' · 实际 '+x.actual+(x.provider!==x.target?' · 由 '+x.provider+' 提供':''),'id');
+ put(row,'span',x.reason,'sub')
+ }else if(tab===2){
+ put(box,'b',x.id+'  '+x.version);put(box,'div',x.source,'id');
+ if(x.aliases.length)put(box,'div','提供别名 '+x.aliases.join(', '),'sub')
+ }else if(tab===3){
+ put(box,'b',x.id||x.owner+' → '+x.target+' · '+roles[x.role]);
+ put(box,'div',printRule(x.before)+' → '+printRule(x.after),'id')
+ }else if(x.category==='dimension')put(box,'b',x.id+' · 请核对整片维度');
+ else{
+ put(box,'b',nameOf(x.item)+' × '+x.count);
+ put(box,'div',[x.item,nameOf(x.dimension),x.pos?.join(', '),x.host,x.path,x.positions?.map(p=>p.join(', ')).join(' / ')].filter(Boolean).join(' · '),'id')
+ }}
+function render(p=0){
+ page=p;const q=$('search').value.trim().toLowerCase(),f=$('filter').value;
+ const rows=lists[tab].filter(x=>(!f||group(x,tab)===f)&&(!q||[...Object.values(x),roles[x.role],nameOf(x.item),nameOf(x.dimension),nameOf(x.host)].join(' ').toLowerCase().includes(q)));
+ $('summary').textContent=rows.length+' / '+lists[tab].length+' 条';$('info').textContent=r.comparison?'以下为目标包结果及变更':'只读 · 未执行 JAR';
+ $('note').textContent=notes[tab];$('list').replaceChildren();
+ if(!rows.length)put($('list'),'div',lists[tab].length?'没有匹配记录。':'当前类别没有记录。','row');
+ rows.slice(p*40,p*40+40).forEach(entry);
+ $('prev').disabled=!p;$('next').disabled=(p+1)*40>=rows.length;$('page').textContent=(p+1)+' / '+Math.max(1,Math.ceil(rows.length/40))}
+tabs.forEach((t,i)=>t.onclick=()=>switchTo(i));$('reset').onclick=()=>switchTo(tab);
+for(const id of ['search','filter'])$(id).oninput=()=>render();
+$('prev').onclick=()=>render(page-1);$('next').onclick=()=>render(page+1);
+switchTo(lists[0].length?0:r.issues.length?5:r.changes.length?3:1)
+</script></html>

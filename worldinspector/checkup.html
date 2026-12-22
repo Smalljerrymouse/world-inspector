@@ -1,0 +1,128 @@
+<style>
+#meta{max-width:65%;overflow-wrap:anywhere}
+#plan{background:#e1ece3;padding:17px 22px;border-radius:14px;margin:0 0 16px;overflow-wrap:anywhere}
+#plan.attention{background:#fff1da;color:#633b19}
+#plan.blocked{background:#f9e5dd;color:#872f20}
+#plan b{font-size:17px}
+#plan ol{margin:8px 0 10px;padding-left:22px}
+#plan li{padding:2px 0}
+#links{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+#links a,#links button{font-size:14px;font-weight:600;text-decoration:none;border-radius:8px;padding:8px 13px}
+#links a{color:#145745;background:#ffffffd9}
+#links a:hover{text-decoration:underline}
+#links button{margin-left:auto;color:white;background:#135544;border:0}
+.cards .num{flex-wrap:wrap;overflow-wrap:anywhere}
+nav{flex-wrap:wrap}nav button{padding:13px 12px;font-size:14px}
+#list .row{align-items:flex-start;overflow-wrap:anywhere}
+#list .entry{flex:1}
+.entry .sub{margin-top:4px}
+#list .pill{max-width:32%;white-space:normal}
+#list .end{font-variant-numeric:tabular-nums;text-align:right;max-width:31%}
+.red{color:#a43e1c;background:#fce9dc}.blue{background:#eaf0ff;color:#2d5792}
+#context,#note{overflow-wrap:anywhere}
+@media(max-width:820px){#meta{max-width:100%}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:10px 4px;font-size:13px}#plan{padding:13px}#links button{width:100%}#links a{padding:6px 9px;font-size:13px}#list .entry{flex-basis:56%}#list .end{max-width:100%;width:100%;text-align:left}#list .pill{max-width:42%}#list .row{flex-wrap:wrap}.tools input{width:100%}}
+</style>
+<div id="plan"><b id="status"></b><ol id="actions"></ol><div id="links"><a href="package.html">依赖详情 ↗</a><button id="download">导出核对清单 ↓</button></div></div>
+<article>
+<nav><button>模组与依赖</button><button>财物位置</button><button>玩家记录</button><button>建筑与实体</button><button>前后变化</button><button>待核实</button></nav>
+<div class="tools"><input type="search" id="search" placeholder="搜索 ID、位置、物品或玩家代号" aria-label="搜索">
+<select id="filter" aria-label="分类"></select><button id="reset">重置</button></div>
+<div class="line"><b id="summary"></b><small id="info" class="right"></small></div><div id="note" class="muted"></div><div id="list"></div>
+<div class="pages"><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></div>
+</article>
+<details><summary>检查范围和判断依据</summary><p id="context"></p>
+<p>模组增删和版本变化按同一加载器、运行端下的清单声明比较。内嵌模块也单独计数。自动关注移除、变版以及必需依赖出错且前档有同名资产的模块，还可手动补充。模组 ID 与资产命名空间可能不完全一致。模组文件或存档缺失会影响判断。</p>
+<p>财物按物品 ID、维度、精确坐标、玩家代号、宿主和嵌套容器类型汇总，忽略槽位。玩家数量包含在财物统计中。前后数量均为已读数据。只对一个减少位置和一个增加位置的同种物品标注可能搬迁量，多个去向请看存档对比。位置改变后，磁盘和背包内的物品仍可能受影响。</p>
+<p>方块按维度计数，含地形。坐标为前档采样。特殊仓储是库存子集，不能与总数相加。无法核实所有私有数据、组件和脚本。报告不执行游戏、不会自动修改文件，无法保证启动成功或记录能在进服后保留。请保护玩家代号、库存及坐标。</p></details></main>
+<script>
+const pkg=r.package,d=r.diff,a=r.plan,after=r.remaining,checked=!!d,partial=!!d?.stats.warnings;
+const pathName=x=>nameOf(x)===x?x:nameOf(x)+' · '+x;
+const show=n=>n==null?'未复查':fmt(n);
+const pair=(x,y)=>show(x)+' → '+show(y);
+const IDs=list=>list.length?list.join('、'):'无';
+const loc=x=>[nameOf(x.dimension),x.player,x.pos?.join(', '),x.host,...(x.nested||[])].filter(Boolean).join(' · ');
+const change=n=>n>0?'+'+fmt(n):fmt(n);
+const pending=partial?'已读记录，覆盖待核实':'前档 → 后档';
+const mode=checked?'升级后复查':'升级前预检';
+$('version').textContent='v'+r.version;
+$('meta').textContent=mode+'　·　'+(pkg.config.loader==='fabric'?'Fabric':'NeoForge')+'　·　'+(pkg.config.side==='client'?'客户端':'服务端')+'　·　'+(r.gameBefore||'未知版本')+(checked?' → '+(r.gameAfter||'未知版本'):'');
+const cards=[['依赖声明错误',s.errors,'项'],['前档其他财物',s.rescue,'件'],['前档模组物品',s.direct,'件'],[partial?'已读净减少 · 待核实':'按种类净减少',d?.stats.decreased,checked?'件':'']];
+for(const [label,n,unit] of cards){
+ const c=put($('cards'),'div');put(c,'small',label);const value=put(c,'div',show(n),'num');put(value,'small',unit);
+ if(n&&(label.includes('减少')||label.includes('错误')))value.style.color='#a04727'}
+const status={blocked:'先解决依赖错误，再在副本试运行',incomplete:'先核对输入与读取异常',review:checked?'复查结果需要确认':'先核对受影响的财物',verify:'请保留备份，并在副本验证'};
+$('status').textContent=status[r.status];
+$('plan').className=r.status==='blocked'?'blocked':r.status==='incomplete'?'attention':'';
+const actions=[];
+if(s.errors)actions.push('目标包有 '+s.errors+' 项声明错误，直接或间接涉及 '+pkg.affected.length+' 个模块。先查看依赖详情中的影响路径。');
+if(s.warnings)actions.push('有 '+fmt(s.warnings)+' 项提醒或待核实信息。'+(partial?'前后覆盖不确定，已暂停搬迁推断。':'请检查「待核实」。'));
+if(r.removed.length||r.changed.length||r.added.length)actions.push('模组变更　新增 '+r.added.length+' · 移除 '+r.removed.length+' · 变版 '+r.changed.length+'。'+(a.targets.length?'关注 '+IDs(a.targets.slice(0,5))+(a.targets.length>5?' 等。':'。'):''));
+if(r.indirect.length)actions.push('依赖错误还涉及这些有同名资产的模块　'+IDs(r.indirect)+'。请先恢复依赖，再核对资产。');
+if(r.manual.length&&!r.removed.length&&!r.changed.length&&!r.added.length)actions.push('手动关注 '+IDs(r.manual)+'。未发现模组 ID 或版本号变化。');
+if(a.dimensionsRisk.length)actions.push('先核对整个维度的建筑、玩家与出生点　'+IDs(a.dimensionsRisk));
+if(!checked){
+ if(s.rescue)actions.push('优先复核 '+fmt(s.rescue)+' 件其他财物。计划移除相关容器时，请先取出内装物并转存。');
+ actions.push('涉及 '+s.playersRisk+' 份玩家记录、'+fmt(s.targetBlocks)+' 个方块和 '+fmt(s.targetEntities)+' 个实体。尚未复查，请保留前档并在副本试运行。')
+}else{
+ if(!partial)actions.push('全世界库存 '+pair(d.before.total,d.after.total)+' 件。按种类净增加 '+fmt(d.stats.increased)+' 件，可能搬迁上限 '+fmt(d.stats.possible)+' 件。减少也可能源于正常消耗。');
+ if(r.untracked)actions.push('至少 '+fmt(r.untracked)+' 件净减少无法由关注位置解释，请检查「前后变化」。');
+ if(a.targets.length)actions.push('后档关注范围内读到 '+fmt(after.direct)+' 件模组物品、'+fmt(after.rescue)+' 件其他财物。记录仍在不保证下次加载后可用。');
+ if(r.players.length)actions.push('共涉及 '+r.players.length+' 份玩家记录，请在副本中登录核对背包和末影箱。')
+}
+for(const line of actions)put($('actions'),'li',line);
+function detail(file,label){const link=document.createElement('a');link.href=file+'.html';link.textContent=label+' ↗';$('links').insertBefore(link,$('download'))}
+if(a.targets.length)detail('plan','前档清单');
+if(d)detail('diff','存档对比');
+$('context').textContent='移除 '+IDs(r.removed)+'。变版 '+IDs(r.changed)+'。新增 '+IDs(r.added)+'。依赖关联 '+IDs(r.indirect)+'。手动关注 '+IDs(r.manual)+'。前档地形区块 '+fmt(a.scan.chunks)+(d?'，后档 '+fmt(d.after.stats.chunks):'')+'。';
+const lists=[[],[],[],[],[],[]];
+function add(i,cat,title,note,end='',tone=''){lists[i].push({cat,title,note,end,tone})}
+for(const e of pkg.edges.filter(e=>e.level==='error')){
+ add(0,e.new?'新增错误':'声明错误',e.owner+' → '+e.target,e.reason+' · 要求 '+[e.rule].flat().join(' 或 ')+' · 实际 '+e.actual,'先处理','red')}
+for(const name of pkg.affected)if(pkg.paths[name].length>2)add(0,'间接影响',name,pkg.paths[name].join(' → '));
+for(const x of pkg.changes)add(0,!x.before.length?'新增':!x.after.length?'移除':'变版',x.id,(x.before.join(', ')||'—')+' → '+(x.after.join(', ')||'—'));
+for(const x of r.tracked){
+ const hint=x.elsewhere?' · 可能搬迁 ≤ '+fmt(x.elsewhere)+' → '+loc(x.destination):'';
+ add(1,x.category==='rescue'?'其他财物':'模组物品',pathName(x.item),loc(x)+(x.storage?' · '+x.storage:'')+hint,checked?pair(x.before,x.after):fmt(x.before)+' 件',x.category==='rescue'?'blue':'')}
+for(const x of r.players)add(2,'玩家',x.id,'前档背包 '+fmt(x.inventory)+' · 末影箱 '+fmt(x.ender),checked?pair(x.before,x.after):fmt(x.before)+' 件');
+for(const id of a.dimensionsRisk)add(3,'整片维度',id,'提前撤离并检查玩家位置与建筑','','red');
+const blockDiff=new Map((d?.blocks||[]).map(x=>[x.dimension+'|'+x.item,x.after]));
+for(const x of [...a.blocks,...a.entities]){
+ const block=a.blocks.includes(x);
+ add(3,block?'方块':'实体',pathName(x.item),[nameOf(x.dimension),...x.positions.map(v=>v.join(', '))].join(' · '),checked&&block?pair(x.count,blockDiff.get(x.dimension+'|'+x.item)??x.count):'前档 '+fmt(x.count))}
+if(d){
+ for(const x of d.items){
+  const label=x.delta<0?'净减少':x.delta>0?'净增加':'位置变化';
+  add(4,label,pathName(x.item),x.locations.slice(0,4).map(v=>loc(v)+' ('+change(v.delta)+')').join(' / ')+(x.locations.length>4?' … 详见存档对比':''),pair(x.before,x.after),x.delta<0?'red':'')}
+ for(const id of new Set([...Object.keys(r.storageBefore),...Object.keys(r.storageAfter)]))
+  add(4,'仓储子集',id,'已识别内装物 · 已含在库存中',pair(r.storageBefore[id]||0,r.storageAfter[id]||0),'blue');
+ for(const x of d.blocks)add(4,'方块变化',pathName(x.item),nameOf(x.dimension),pair(x.before,x.after))
+}
+for(const x of r.issues)add(5,'待核实',x.location,x.message);
+for(const e of pkg.edges.filter(e=>['warn','review'].includes(e.level)))add(5,'依赖提醒',e.owner+' → '+e.target,e.reason+' · 实际 '+e.actual);
+const notes=['查看依赖详情可反查全部声明和版本要求。','按位置归并同类物品。搬走整个磁盘或背包仍可能依赖原模组。','仅显示关注范围内的玩家记录，代号不包含用户名。','方块使用全维度数量，坐标为前档样例。实体仅展示前档。','包括关注范围之外的增减。位置变化不证明真实搬迁。','请核对覆盖范围。单档和双档各保留最多 500 条读取异常。'];
+const tabs=[...document.querySelectorAll('nav button')];let tab=0,page=0;
+function switchTo(i){
+ tab=i;tabs.forEach((t,j)=>t.className=i===j?'on':'');
+ $('search').value='';$('filter').replaceChildren(new Option('全部类别',''));
+ for(const cat of new Set(lists[i].map(x=>x.cat)))$('filter').add(new Option(cat,cat));
+ render()}
+function render(p=0){
+ const q=$('search').value.trim().toLowerCase().replaceAll(' ',''),f=$('filter').value;
+ const filtered=lists[tab].filter(x=>(!f||x.cat===f)&&[x.title,x.note,x.cat].some(t=>t.toLowerCase().replaceAll(' ','').includes(q)));
+ page=p;$('list').replaceChildren();$('summary').textContent=filtered.length+' / '+lists[tab].length+' 条';
+ $('info').textContent=tab>0&&tab<5?(checked?pending:'前档 · 尚未复查'):'只读检查';
+ $('note').textContent=notes[tab];
+ if(!filtered.length)put($('list'),'div',lists[tab].length?'没有匹配记录。':tab===4&&!checked?'未选择后档，尚未复查。':'已读范围没有此类记录。','row');
+ for(const x of filtered.slice(p*40,p*40+40)){
+  const row=put($('list'),'div','','row');put(row,'span',x.cat,'pill '+x.tone);
+  const box=put(row,'div','','entry');put(box,'b',x.title);put(box,'div',x.note,'sub');if(x.end)put(row,'b',x.end,'end')}
+ $('prev').disabled=p===0;$('next').disabled=(p+1)*40>=filtered.length;
+ $('page').textContent=(p+1)+' / '+Math.max(1,Math.ceil(filtered.length/40))}
+$('download').onclick=()=>{
+ const lines=['World Inspector '+r.version+' · '+mode,$('status').textContent,...actions,$('context').textContent,checked?pending:'仅前档'];
+ lists.forEach((rows,i)=>{lines.push('',tabs[i].textContent+' · '+rows.length+' 条',notes[i]);for(const x of rows)lines.push('[ ] '+[x.cat,x.title,x.note,x.end].join(' | '))});
+ const el=document.createElement('a');el.download='WorldInspector-upgrade.txt';el.href=URL.createObjectURL(new Blob(['\uFEFF'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));el.click();setTimeout(()=>URL.revokeObjectURL(el.href),5000)};
+tabs.forEach((t,i)=>t.onclick=()=>switchTo(i));$('filter').oninput=$('search').oninput=()=>render();
+$('reset').onclick=()=>switchTo(tab);$('prev').onclick=()=>render(page-1);$('next').onclick=()=>render(page+1);
+switchTo(s.errors?0:partial||pkg.issues.length||r.status==='incomplete'?5:r.tracked.length?1:d&&lists[4].length?4:0)
+</script></html>
