@@ -3,8 +3,127 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>世界资产清单 · World Inspector</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f3f5ef;color:#193a33;font:15px/1.6 'Segoe UI','Microsoft YaHei',sans-serif}main,header{width:min(1100px,94%);margin:auto}header,nav,.tools,.line,.row,.num{display:flex;align-items:center;gap:12px}header{height:74px}strong{font-size:19px;letter-spacing:-.6px}small,.muted{font-size:13px;color:#577067}.right{margin-left:auto}section{position:relative;overflow:hidden;padding:30px 34px;background:#113e37;color:#f7f8ee;border-radius:20px}section span{letter-spacing:2px;color:#9be2be;font:bold 12px monospace}h1{margin:5px 0 2px;font-size:31px}section p{margin:0;color:#d0e3d8}section svg{position:absolute;right:2%;bottom:0;height:100%}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.cards>div,article,details{background:white;border:1px solid #dce4db;border-radius:14px}.cards>div{padding:16px 21px}.num{font-size:28px;font-weight:650;line-height:1.35;font-variant-numeric:tabular-nums}.num small{font-weight:400}.warn{background:#fff0cf;color:#804313;border-radius:10px;padding:12px;margin-bottom:14px}nav{border-bottom:1px solid #dde7df;padding:0 12px;gap:2px}button,input,select{font:inherit;border:1px solid #d8e2da;border-radius:8px;background:white;color:inherit;padding:8px 12px;min-width:0}button,select,summary{cursor:pointer}button:hover{background:#eef6ec}nav button{padding:15px;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600;color:#61746c}nav .on{color:#086553;border-color:#148564}.tools{padding:20px 22px 10px;flex-wrap:wrap}.tools[hidden]{display:none}input{flex:1;min-width:180px}select{max-width:240px}.line{padding:8px 22px 14px;flex-wrap:wrap}.row{padding:14px 22px;border-top:1px solid #edf0ec;overflow-wrap:anywhere}.row>div{min-width:0}.row:hover{background:#fafbf7}.id{font:13px/1.55 Consolas,monospace;color:#50736c}.pill{font-size:13px;background:#e8f4ea;color:#18644f;border-radius:6px;padding:3px 9px;white-space:nowrap}.qty{font:bold 17px monospace;margin-left:auto;text-align:right;min-width:65px}.sub{display:block;color:#56726a;font-size:13px}details{margin:18px 0 50px;padding:14px 20px}summary{font-weight:bold}details p{max-width:940px}.pages{display:flex;gap:8px;align-items:center;justify-content:center;margin:15px}button:disabled{opacity:.45}#summary{color:#146852;font-weight:600}#note{padding:0 22px 12px}b{font-weight:600}
-@media(max-width:780px){section svg{display:none}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards>div,section{padding:13px}.num{font-size:23px}header{gap:6px;height:60px}strong{font-size:16px}header small.right{font-size:11px}.tools,.line,.row{padding:12px;gap:7px}.row{flex-wrap:wrap}.row>div:first-child{flex-basis:100%}.tools>*{max-width:100%;flex:auto}nav{padding:0}nav button{font-size:14px;padding:12px 9px}.qty{min-width:40px}h1{font-size:24px}section p{font-size:13px}}
+*{box-sizing:border-box}
+body{
+ margin:0;color:#14362f;font:15px/1.6 'Segoe UI','Microsoft YaHei',system-ui,sans-serif;
+ background-color:#eff3ea;
+ background-image:
+  radial-gradient(ellipse 90% 340px at 50% -60px,rgba(24,104,85,.11),transparent 72%),
+  radial-gradient(rgba(19,93,76,.10) 1px,transparent 1px);
+ background-size:100% 100%,24px 24px;
+}
+main,header{width:min(1100px,94%);margin:auto}
+header,nav,.tools,.line,.row,.num{display:flex;align-items:center;gap:12px}
+header{
+ min-height:66px;margin-top:14px;margin-bottom:16px;padding:10px 20px;
+ background:rgba(255,255,255,.86);border:1px solid #d2dfd5;border-radius:16px;
+ box-shadow:0 3px 12px rgba(10,44,40,.06);backdrop-filter:blur(8px);
+}
+header svg{filter:drop-shadow(0 2px 5px rgba(10,44,40,.18))}
+strong{font-size:19px;letter-spacing:-.5px;color:#0b2f2a}
+small,.muted{font-size:13px;color:#516d64}
+.right{margin-left:auto}
+section{
+ position:relative;overflow:hidden;padding:30px 34px;color:#f8faef;border-radius:22px;
+ background:
+  radial-gradient(ellipse 60% 90% at 86% 52%,rgba(53,154,126,.34),transparent 65%),
+  radial-gradient(circle at 14% 12%,rgba(231,184,87,.16),transparent 42%),
+  linear-gradient(135deg,#174f45 0%,#0d3833 58%,#082321 100%);
+ border:1px solid rgba(167,240,197,.22);
+ box-shadow:0 20px 44px -16px rgba(7,35,32,.42),inset 0 1px 0 rgba(255,234,173,.26);
+}
+section::before{
+ content:'';position:absolute;inset:0;pointer-events:none;
+ background-image:
+  linear-gradient(rgba(167,240,197,.05) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(167,240,197,.05) 1px,transparent 1px);
+ background-size:32px 32px;
+ mask-image:linear-gradient(120deg,rgba(0,0,0,.68),transparent 76%);
+}
+section::after{
+ content:'';position:absolute;left:0;right:0;bottom:0;height:3px;
+ background:linear-gradient(90deg,#49b58a,#efc668,#49b58a);opacity:.85;
+}
+section span{
+ position:relative;display:inline-block;letter-spacing:1.8px;color:#a5ecc3;
+ font:700 11.5px/1.5 ui-monospace,Consolas,monospace;
+ background:rgba(167,240,197,.12);border:1px solid rgba(167,240,197,.26);
+ padding:3px 10px;border-radius:999px;
+}
+h1{position:relative;margin:10px 0 4px;font-size:32px;letter-spacing:-.02em;text-shadow:0 2px 10px rgba(4,20,18,.32)}
+section p{position:relative;margin:0;color:#d2e7dc}
+section svg{position:absolute;right:2%;bottom:0;height:100%;filter:drop-shadow(0 10px 18px rgba(4,20,18,.32))}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+.cards>div,article,details{
+ background:#fff;border:1px solid #d4e0d6;border-radius:16px;
+ box-shadow:0 4px 16px -6px rgba(10,44,40,.08),0 1px 2px rgba(10,44,40,.04);
+}
+.cards>div{
+ position:relative;overflow:hidden;padding:17px 21px;
+ transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+.cards>div::before{
+ content:'';position:absolute;top:0;left:0;right:0;height:3px;
+ background:linear-gradient(90deg,#1a745c,#74c49c);opacity:.78;
+}
+.cards>div:nth-child(2)::before{background:linear-gradient(90deg,#d88836,#f0c264)}
+.cards>div:nth-child(3)::before{background:linear-gradient(90deg,#2c7c8c,#6fc0cc)}
+.cards>div:nth-child(4)::before{background:linear-gradient(90deg,#5b6fb5,#8ea4e6)}
+.cards>div:hover{transform:translateY(-2px);border-color:#9fc4b0;box-shadow:0 12px 26px -10px rgba(10,44,40,.15)}
+.num{font-size:29px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;color:#0f3730;margin-top:2px}
+.num small{font-weight:500;color:#5d786f}
+.warn{
+ background:linear-gradient(135deg,#fff7e2,#fdeac4);color:#7a3e0d;
+ border:1px solid #e6be74;border-left:4px solid #d9822b;
+ border-radius:12px;padding:12px 16px;margin-bottom:16px;font-weight:500;
+}
+article{overflow:hidden}
+nav{
+ border-bottom:1px solid #dbe6dd;padding:0 14px;gap:4px;
+ background:linear-gradient(180deg,#fafcf9,#f3f8f3);
+}
+button,input,select{
+ font:inherit;border:1px solid #c6d7cc;border-radius:10px;background:#fff;
+ color:inherit;padding:8px 13px;min-width:0;
+ transition:border-color .15s ease,background .15s ease,box-shadow .15s ease;
+}
+button,select,summary{cursor:pointer}
+button:hover{background:#edf7f0;border-color:#6ca489}
+input:focus,select:focus{outline:none;border-color:#1a745c;box-shadow:0 0 0 3px rgba(26,116,92,.14)}
+button:focus-visible,a:focus-visible{outline:3px solid #e7b857;outline-offset:2px}
+nav button{
+ padding:14px 15px;border:0;border-bottom:3px solid transparent;border-radius:0;
+ background:transparent;font-weight:650;color:#587168;
+}
+nav button:hover{background:rgba(20,104,82,.05);color:#115745}
+nav .on{color:#0d5d4b;border-color:#168263;background:rgba(22,130,99,.06)}
+.tools{padding:18px 22px 12px;flex-wrap:wrap;background:#fafcf9;border-bottom:1px solid #ebf1ec}
+.tools[hidden]{display:none}
+input{flex:1;min-width:180px}
+select{max-width:240px}
+.line{padding:12px 22px 10px;flex-wrap:wrap}
+.row{
+ padding:14px 22px;border-top:1px solid #ebf1ec;overflow-wrap:anywhere;
+ transition:background .12s ease;
+}
+.row>div{min-width:0}
+.row:hover{background:#f5faf5}
+.id{font:13px/1.55 Consolas,ui-monospace,monospace;color:#486b63}
+.pill{
+ font-size:12.5px;font-weight:600;background:#e5f5ec;color:#145f4a;
+ border:1px solid #c5e3d2;border-radius:999px;padding:3px 10px;white-space:nowrap;
+}
+.qty{font:700 17px Consolas,ui-monospace,monospace;margin-left:auto;text-align:right;min-width:65px;color:#0f4c3d}
+.sub{display:block;color:#526e66;font-size:13px}
+details{margin:18px 0 48px;padding:16px 22px}
+summary{font-weight:700;color:#113d35}
+details p{max-width:940px;color:#4c675f}
+.pages{display:flex;gap:10px;align-items:center;justify-content:center;padding:16px;border-top:1px solid #ebf1ec;background:#fafcf9}
+button:disabled{opacity:.42;cursor:default}
+#summary{color:#115f4a;font-weight:700}
+#note{padding:0 22px 12px}
+b{font-weight:650}
+@media(max-width:780px){section svg{display:none}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards>div,section{padding:14px}.num{font-size:23px}header{gap:6px;min-height:56px;padding:8px 12px;margin-top:8px}strong{font-size:16px}header small.right{font-size:11px}.tools,.line,.row{padding:12px;gap:7px}.row{flex-wrap:wrap}.row>div:first-child{flex-basis:100%}.tools>*{max-width:100%;flex:auto}nav{padding:0}nav button{font-size:14px;padding:12px 9px}.qty{min-width:40px}h1{font-size:24px}section p{font-size:13px}}
 </style>
 <header><svg width="30" height="33" viewBox="0 0 30 33"><path fill="#16493e" d="M1 8L15 0L29 8V24L15 32L1 24Z"/><path fill="#67b791" d="M1 8L15 0L29 8L15 16Z"/><path stroke="#f3f5ef" stroke-width="2" fill="none" d="M0 8L15 17L30 8M15 17V33"/></svg><strong>World Inspector</strong><small id="version"></small><small class="right">● 本地离线报告</small></header>
 <main><section><span>JAVA EDITION &nbsp; / &nbsp; WORLD INVENTORY</span><h1>世界资产清单</h1><p id="meta"></p>
